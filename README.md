@@ -1,5 +1,9 @@
 # gemstonecontroller — Gemstone Lights local bridge
 
+[![Docker Hub](https://img.shields.io/docker/pulls/chuckcharlie/gemstonecontroller?logo=docker)](https://hub.docker.com/r/chuckcharlie/gemstonecontroller)
+
+Docker image: [`chuckcharlie/gemstonecontroller`](https://hub.docker.com/r/chuckcharlie/gemstonecontroller)
+
 A small self-hosted container that controls **Gemstone Lights** controllers
 locally over the **Tuya LAN protocol** (no cloud, no vendor app) and exposes
 them through pluggable interfaces:

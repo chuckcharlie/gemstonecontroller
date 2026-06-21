@@ -3,6 +3,9 @@
 *.env
 !.env.example
 
+# Docker Hub description blurb (paste-only, not for the repo)
+DOCKERHUB.md
+
 # Python
 __pycache__/
 *.py[cod]
