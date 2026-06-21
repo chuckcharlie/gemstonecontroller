@@ -18,6 +18,8 @@ venv/
 env/
 
 # Tooling / IDE
+.cursor/
+.kiro/
 .idea/
 .vscode/
 *.log
