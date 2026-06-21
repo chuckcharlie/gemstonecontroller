@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1
+
+- Fix: turning a light on with a bare `ON` command (no brightness/color) no
+  longer forces brightness to 100%. The bridge now writes only the power DP and
+  lets the controller restore its own last brightness/color/mode, then runs an
+  immediate reconcile poll (~0.6s) to sync state. Explicit brightness/color
+  commands still drive a full colour-mode write as before.
+
 ## v1.0.0
 
 - Initial release of **gemstonecontroller**, a self-hosted bridge that controls

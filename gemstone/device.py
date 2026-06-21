@@ -207,9 +207,13 @@ class GemstoneLight:
           brightness  1..255
           color       {"h": 0-360, "s": 0-100}
 
-        Any "on"-ish command is realised as a single atomic colour-mode write
-        (power + mode + HSV), since brightness rides in the HSV value
-        component on this hardware.
+        A command carrying brightness or color is realised as a single atomic
+        colour-mode write (power + mode + HSV), since brightness rides in the
+        HSV value component on this hardware.
+
+        A bare "ON" (no brightness/color) only writes the power DP, so the
+        controller restores its own last brightness/color/mode instead of the
+        bridge overwriting it with a cached value. "OFF" only writes power.
         """
         if not isinstance(cmd, dict):
             log.warning("[%s] ignoring non-dict command: %r", self.slug, cmd)
@@ -227,10 +231,15 @@ class GemstoneLight:
         if isinstance(state, str):
             state = state.upper()
 
+        has_brightness = cmd.get("brightness") is not None
+        has_color = isinstance(color, dict)
+
         writes = {}
         if state == "OFF":
             writes = {DP_POWER: False}
-        elif state == "ON" or "brightness" in cmd or "color" in cmd:
+        elif has_brightness or has_color:
+            # Explicit brightness/color: drive a full colour-mode write so the
+            # requested level is applied (brightness rides in the HSV value).
             writes = {
                 DP_POWER: True,
                 DP_MODE: "colour",
@@ -238,6 +247,13 @@ class GemstoneLight:
                     self.last_h, self.last_s, self.last_brightness
                 ),
             }
+        elif state == "ON":
+            # Bare on/off: just power the controller on and let it restore its
+            # own last brightness/color/mode. The bridge no longer overwrites
+            # device state with a possibly-stale cached value; the reconcile
+            # poll below (~0.6s later, not the full poll interval) syncs our
+            # cache with whatever the controller actually restored.
+            writes = {DP_POWER: True}
 
         if writes:
             log.debug("[%s] command %s -> %s", self.slug, cmd, writes)
