@@ -19,6 +19,23 @@ controllers ◄── Tuya ──┤
    (TCP 6668, LAN)       └─────────► HTTP API / webhooks / test page ─► anything
 ```
 
+## What this does and doesn't do
+
+This is a **local control bridge**, not a replacement for the Gemstone app. It
+gives you reliable, cloud-free control of the basics:
+
+- **Works:** whole-controller on/off, brightness, and a single solid RGB color.
+- **Doesn't work:** the custom themes, animations, per-zone/per-pixel patterns,
+  schedules, and effects from the vendor app. Those are cloud/app managed and
+  aren't exposed over the local Tuya protocol.
+- **No color temperature:** these are RGB strips with no white channel, so
+  white/color-temp mode produces no visible light (for "full on" use white
+  `[255,255,255]` at full brightness).
+
+Use this for automation and integration (Home Assistant, scripts, etc.) where
+you want on/off, dimming, and color. Keep the vendor app around if you rely on
+its animated themes. See [Hardware notes](#hardware-notes) for the details.
+
 ## What you need before starting
 
 This bridge does **not** discover anything. You must already know, for **each**
