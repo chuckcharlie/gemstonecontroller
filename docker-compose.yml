@@ -1,0 +1,62 @@
+# Example deployment for gemstonecontroller.
+#
+# This example puts all configuration directly in the `environment:` block, so
+# a single file describes the whole deployment. If you prefer, move the values
+# into an `.env` file (see .env.example) and reference them here instead.
+#
+# Before starting you MUST already know, for each controller:
+#   - its Tuya devId         (e.g. ebxxxxxxxxxxxxxxxxxxyz)
+#   - its localKey           (the per-device LAN encryption key)
+#   - its LAN IP             (give it a DHCP reservation so it never changes)
+# See gemstone-localkey-extraction.md for how to obtain devId + localKey.
+
+services:
+  gemstonecontroller:
+    image: chuckcharlie/gemstonecontroller:latest
+    # Or build locally instead of pulling the published image:
+    # build: .
+    container_name: gemstonecontroller
+    restart: unless-stopped
+
+    # Only needed when 'rest' is enabled (REST API + browser test page).
+    # Drop this if you run mqtt-only.
+    ports:
+      - "8080:8080"
+
+    environment:
+      # ---- Which interfaces to expose: mqtt, rest, or both ----------------
+      INTERFACES: "mqtt,rest"
+
+      # ---- Controllers: ONE variable per controller -----------------------
+      # Format:  Name|devId|localKey|ip[|tuya_version]
+      #   - Name is free text; the HA entity / REST slug is derived from it.
+      #   - tuya_version is optional (defaults to 3.3).
+      #   - Add a 3rd, 4th, ... controller by adding GEMSTONE_DEVICE_3, _4, ...
+      #   - If a localKey ever contains a '|', set GEMSTONE_FIELD_DELIMITER to
+      #     another character and use that delimiter here instead.
+      GEMSTONE_DEVICE_1: "Gemstone Back|REPLACE_WITH_DEVID|REPLACE_WITH_LOCALKEY|192.168.1.50"
+      GEMSTONE_DEVICE_2: "Gemstone Front|REPLACE_WITH_DEVID|REPLACE_WITH_LOCALKEY|192.168.1.51"
+      # GEMSTONE_DEVICE_3: "Gemstone Garage|REPLACE_WITH_DEVID|REPLACE_WITH_LOCALKEY|192.168.1.52"
+
+      # ---- MQTT (only used when 'mqtt' is in INTERFACES) ------------------
+      MQTT_HOST: "mosquitto"          # broker hostname/IP (e.g. your HA host)
+      MQTT_PORT: "1883"
+      # MQTT_USERNAME: "user"
+      # MQTT_PASSWORD: "pass"
+      # MQTT_DISCOVERY_PREFIX: "homeassistant"
+      # MQTT_BASE_TOPIC: "gemstone"
+
+      # ---- REST (only used when 'rest' is in INTERFACES) ------------------
+      REST_PORT: "8080"
+      # Set a long random token to require auth on /api and /webhook. Strongly
+      # recommended if the port is reachable beyond a trusted LAN.
+      # REST_TOKEN: "change-me-to-a-long-random-string"
+
+      # ---- General --------------------------------------------------------
+      POLL_INTERVAL: "30"             # seconds between state polls
+      LOG_LEVEL: "INFO"               # DEBUG for verbose Tuya/MQTT logs
+
+# Networking note: the container reaches controllers by the IPs above, so the
+# Docker host must be able to route to them on TCP 6668 (across VLANs/subnets
+# if applicable). The default bridge network is fine for that. Use the same
+# MQTT broker your Home Assistant uses.
